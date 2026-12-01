@@ -73,6 +73,10 @@ namespace Xplorer
         Icon genericFolderIcon = null;
         private Bitmap genericFolderBitmap = null;
         private readonly Dictionary<string, Bitmap> fileIconCache = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> perFileIconExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".lnk", ".exe", ".ico", ".url", ".cur", ".scr"
+        };
         private readonly Dictionary<string, Bitmap> specialFolderIconCache = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Bitmap> driveIconCache = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
         private GlobalHotkey globalHotkey;
@@ -833,13 +837,14 @@ namespace Xplorer
         private Bitmap GetCachedFileBitmap(string filePath)
         {
             string ext = Path.GetExtension(filePath) ?? string.Empty;
-            if (!fileIconCache.TryGetValue(ext, out Bitmap bmp))
+            string cacheKey = perFileIconExtensions.Contains(ext) ? filePath : ext;
+            if (!fileIconCache.TryGetValue(cacheKey, out Bitmap bmp))
             {
                 using (Icon fileIcon = GetFileIcon(filePath))
                 {
                     bmp = fileIcon.ToBitmap();
                 }
-                fileIconCache[ext] = bmp;
+                fileIconCache[cacheKey] = bmp;
             }
             return bmp;
         }
